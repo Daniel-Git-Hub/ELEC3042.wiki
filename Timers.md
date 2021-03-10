@@ -138,7 +138,7 @@ Similar to Fast PWM except instead of reseting the count back to 0 when it reach
 
 ## Part 4) Interrupts and Flags
 
-_For greater detail in interrupts see: https://github.com/Daniel-Git-Hub/ELEC3042/tree/main/Interupt_
+_For greater detail in interrupts see: https://github.com/Daniel-Git-Hub/ELEC3042/wiki/Interrupt_
 
 Each timer has three interrupts and three flags associated with them. One for when the counter matches OCRxA, one for when the counter matches OCRxB and one for when the counter overflows, that is when it reaches its max value (2^8-1 for 8 bit and 2^16-1 for 16 bit) and resets back to 0.
 
