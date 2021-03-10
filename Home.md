@@ -1,1 +1,1 @@
-Welcome to the ELEC3042 wiki!
+Welcome to the Macquarie Uni ELEC3042 Embedded Systems wiki!
