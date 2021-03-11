@@ -1,12 +1,19 @@
 # Printing to Serial, "hello world" and more
 
 WARNING never constantly print to serial with NO delay between messages as this can potentially brick the Arduino (or at least be very painful to upload new code to). As it will no longer be possible to write to serial (and to the code sector) as the buffer (same bufer is used for input and output) will always be full. Of course I'm not your boss so go straight ahead 
-For example DO NOT have use this code
+For example DO NOT use this code
 ```c
 while(1){
   serial_transmit('A');
 }
 ```
+
+The serial interface is extremely useful for debugging code (for example dumping a register so that you cna see what is happening)
+
+The ATMEGA328 has 1 Serial interface called USART0 (Universal Synchronous and Asynchronous serial Receiver and Transmitter) this uses the RX and TX pin (in which the USB port is connected to) to commincate to the arduino uno, fortunately as we are using an Arduino Uno development board which does some of the heavy lifting of serial comminication 
+
+Note that whenever the Data sheet uses a lowercase 'n' in a register name you can replace it with 0. 
+*This is here to help ensure forwards compadibility for the chips with more then 1 serial interface (for example an Arduino Mega has 2 such interfaces)*
 
 
 Here is the code in full: https://github.com/Daniel-Git-Hub/ELEC3042/blob/main/Serial/SerialExample.c 
@@ -18,15 +25,31 @@ Here is the code in full: https://github.com/Daniel-Git-Hub/ELEC3042/blob/main/S
 ## Init
 ```c
 void serial_init(unsigned long baudrate){
-    UBRR0 = ((16000000UL / (baudrate * 8UL))-1); //Set our Baud Rate Register using our prescalar formula
+    UBRR0 = ((16000000UL / (baudrate * 8UL))-1); //Set our Baud Rate Register using our prescalar formula, being careful of data size limits
         
-    UCSR0A |= 0b00100000; //Enable double speed mode, as discussed this is by default 1 anyway and what most serial readers expect
+    UCSR0A |= 0b00100000; //Enable double speed mode, this is by default 1 anyway and what most serial readers expect
     
     USCR0C  = 0b00000110; //Set it to transfer 8 bits per message (this is the default anyway). Note the third bit for dictating UCSZ0 is located in the UCSR0B register
     
-    UCSR0B  = 0b00011000; //Enable the reiver and the transmitter
+    UCSR0B  = 0b00011000; //Enable the receiver and transmitter
 }
 ``` 
+*Note about other default settings, we are using Asynchronous USART, no parity, 1 stop bit (all located in the UCSR0C register)*
+*To be more precise we do not need the middle two lines of code but we DO need to set the baudrate and enable the receiver and transmitter*
+
+Serial works by both clients expecting data in a certain format and frequency. It can also not* find out the format and speed the other client is expecting. Hence why will will use the defualt settings as most programs also use it.
+
+Baud rate: this is the speed, in bits per second (bps), that the data is sent/recieved at. A higher baud rate will cause the data to be transmitted faster BUT it can also mas it more likely for one of the clients to miss a bit, causing the data to be corrupted. Typically I use 9600 for applications where speed is not important and 115200 when speed is important.
+From page 182 of the data sheet we know that the formula for calculating UBBR0 (USART Baud Rate Register) is (remebering that we are using Asynchronous Double Speed)
+
+`Baud rate = fosc/(8(UBBR0 + 1))`
+
+as fosc = 16MHz = 16,000,000Hz (see timer notes)
+
+`UBBR0 = (16000000/(Baud)) - 1`
+
+*sometimes a computer can tell ut not always and not reliably*
+
 
 ## Transmit
 ```c
@@ -36,25 +59,36 @@ void serial_transmit(uint8_t DataByte)
 	UDR0 = DataByte; //Set the transmit
 }
 ```
+Our transmitting function, note that c can auto convert chars into uint_t (unsigned 8 bit intergers) so `serial_transmit('a');` is a valid call
+*This table that it uses to convert a char into an int can be found [here](http://www.asciitable.com/)*
+
+Here we wait until the UDRE0 (UCSR0A bit 5, stands for USART 0 Data register empty) is set to 1, meaning that our data buffer is empty.
+Then we set our data buffer UDR0 (USART I/O Data Register) to be our data
+
+A situationally better way of doing this is to instead use an interupt that detects when the buffer is empty
+
 
 ## Main
 ```c
 int main()
 {
   serial_init(115200); //initalise using our desired baud rate
-  char str[] = "ELEC3042"; //the data we want to send, (note that this is an array that is 9 characters long as it also has a hidden null character at the end)
+  char str[] = "ELEC3042"; //the data we want to send, (note that this is an array that is 9 characters long as it strings also have a hidden null character at the end)
 
 	while (1)
 	{
     for(int i = 0; i < sizeof(str)/sizeof(str[0]); i++){ //for each character
-      serial_transmit(str[i]); //transmit
+      serial_transmit(str[i]); //transmit the data
     }
 		delay_ms(2000); //a delay function defined elsewhere that waits a certain number of milliseconds
 	}
-	return 0;
 }
 ```
 
+`char str[] = "ELEC3042";` will convert into the array `str = { 'E', 'L', 'E', 'C', '3', '0', '4', '2', 'null' }` 
+
+`sizeof(str)/sizeof(str[0]])` works by using the theory that the total number of bits that str will use (sizeof(str)) is equal to the size of a character times the number of characters
+therefore number of elements = total number of bits / size of 1 element 
 
 
 ## How to see output
@@ -107,20 +141,10 @@ For this you will need both [python](https://www.python.org/) and a libary calle
 
 And my code: https://github.com/Daniel-Git-Hub/ELEC3042/blob/main/Serial/serial_read.py 
 
-then to run it go in cmd/terminal from the directory with the serial_read.py file go "python serial_read.py"
-
-to stop the program press ctrl+c (may take a few presses)
-
 *my code does 3 things, first it interfaces with the correct serial port using a desired configuration, then it reads the next incoming byte, then it prints it while converting it into different forms*
 
-Pros: lightning fast to run once you know the commands, displays more useful information, highly customisable
+Pros: lightning fast to run once setup, displays more useful information, highly customisable
 Cons: Requires multiple software packages, requires a basic understanding of how to open a .py to configure, 
 
 
 *note if you want it to serial write, code it yourself (or copy and paste of stackoverflow)*
-
-
-## Further reading, how I use it
-
-As I often want to use Serial printing in most of my projects I instead placed `serial_init()` and `serial_transmit()` into a header. This always me to include that file and call these functions easily from any project and when it comes time to submit all I need to do is delete any line with serial in it.s
-
