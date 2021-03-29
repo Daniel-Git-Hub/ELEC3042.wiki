@@ -158,45 +158,59 @@ example
 3. equal to (==)
 Double equal signs tells the chip to compare the values and not to set the left value to the right value
 Double equal signs tells the chip to compare the values and not to set the left value to the right value
+```
 5 == 3 returns 0
 3 == 3 returns 1
 3 == 5 returns 0
+```
 
 4. does not equal (!=)
+```
 5 != 3 returns 1
 3 != 3 returns 0
 3 != 5 returns 1
+```
 
 4. greater than or equal to (>=)
+```
 5 >= 3 returns 1
 3 >= 3 returns 1
 3 >= 5 returns 0
+```
 
 5. less than or equal to (<=)
+```
 5 <= 3 returns 1
 3 <= 3 returns 1
 3 <= 5 returns 0
+```
 
 6. Logical NOT (!)
+```
 !1 returns 0
 !5 returns 0
 !0 returns 1
+```
 
 7. Logical AND (&&)
 will return true if BOTH values are true
+```
 1 && 0 returns 0
 1 && 1 returns 1
 5 && 4 returns 1
 0 && 5 returns 0
 0 && 0 returns 0
+```
 
 8. Logical OR (||) (this symbol is called a pipe, it is located on a keyboard below backspace and to use it you need to hold shift and press that key)
 will return true if EITHER value is true
+```
 1 || 0 returns 1
 1 || 1 returns 1
 5 || 4 returns 1
 0 || 5 returns 1
 0 || 0 returns 0
+```
 
 9. Logical XOR
 Will return true if only ONE value is truth
@@ -212,46 +226,53 @@ The above operations treat the number as a whole, but what if we want to apply t
 
 1. bitwise AND (&)
 will set the corresponding bit to true if both values are 1
+```
   0b1100
 & 0b1010
   =======
   0b1000
+```
 
 2. bitwise OR (|)
 will set the corresponding bit to true if one or both values are 1
+```
   0b1100
 | 0b1010
   ======
   0b1110
+```
 
 3. bitwise XOR (^)
 Exclusive or, will set the corresponding bit if only one value is true
+```
   0b1100
 ^ 0b1010
   ======
   0b0110
-
+```
 4. bitwise NOT (~)
 Will reverse the bits, you need to be careful about the size of a variable as it will change ALL bits, key thing to remeber is that "int" are 16 bits long
+```
 ~0b1100
  ======
  0b0011
-
+```
 
 5. left shift (>>)
 This is the same as dividing a number by 2^N, this will move all bits to the left by N
-
+```
 0b110010 >> 1 equals 0b011001
 0b110010 >> 3 equals 0b000110
 0b110010 >> 0 equals b110010
+```
 
 6. right shift (<<)
 This is the same as multipling a number by 2^N, this will move all bits to the right by N
-
+```
 0b110010 << 1 equals 0b100100
 0b110010 << 3 equals 0b010000
 0b110010 << 0 equals 0b110010
-
+```
 
 ## Useful formulas
 
