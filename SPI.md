@@ -15,7 +15,7 @@ SPI is a *de facto standard\** that allows *full duplex\*\** *synchronous\*\*\**
 *A counter example is USART (Serial over Tx and Rx) which realises on the two devices independently comminicating at the correct buad rate*
 
 ## Overview
-The following will use [this](SPI/SPIExample.c)
+The following will use [this](../blob/master/SPI/SPIExample.c)
 This code is almost identical to the code from SPI Briefing
 
 
