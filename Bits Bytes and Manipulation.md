@@ -276,6 +276,21 @@ This is the same as multipling a number by 2^N, this will move all bits to the r
 
 ## Useful formulas
 
+### _BV(N) vs (1 << N)
+These do the identical thing, both shift 1 by N bits to the left so
+```
+1 << 3 == 0b1000
+_BV(3) == 0b1000
+```
+In fact _BV(N) is translated by the compiler\* to (1 << (N)) so it also has ZERO effect on performance of the ATMEGA328p
+
+*\*This can be seen in by CTRL + left clicking _BV(), which goes to the definition* 
+```c
+#define _BV(bit) (1 << (bit))
+```
+*Where "define" finds all instances of _BV(bit) in the code and replaces it with (1 << (bit)) BEFORE it is converted to assembly* 
+
+
 ### Toggling the Nth bit
 Both of these will toggle the Nth bit (remebering that bit indexes start at 0) of PORTB (for example toggling the 2nd bit of 0b11001100 returns 0b11001000)
 ```c
