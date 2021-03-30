@@ -54,11 +54,8 @@ For most of our applications we will use the Arduino as the master host.
 **Slave**
 All other host on the SPI Bus. These communicate at a rate set by the Master.
 
-**Adress**
-This is a normally 7 bits long. Each devices has its own address (sometimes configurable) 
-NOT ALL DEVICES USE OR CARE ABOUT ADDRESSES
-The MCP23s17 (Port expander) can use addressing
-
+**Adressing**
+The SPI standard does not support addressing natively, addressing comes from the CS wire. Some devices support addressing (thus allowing multiple devices on a single CS wire) like the MCP23s17 port expander but it should never be assumed.
 
 ### Wires
 
@@ -89,13 +86,5 @@ And Master will read MISO and the Slave will read MOSI on the rising edge
 
 **CS (or sometimes called SS)**
 Chip Select (or Slave Select)
-There are two options for creating an SPI Bus either with a single CS wire for all hosts or an individual CS wire between each Slave and the Master.
-In the former case you will need to use addressing this can lead to complexity BUT it will only ever use 4 wires
-The later case can be faster (as you don't need to send an address message) BUT it will can use more then just 4 wires.
-The standard recommends and assumes that you are using the later. With each device having its own chip select wire.
-Most hosts will recognise a message commication when this wire is pulled low.
-Ignoring the SPI Bus when it is pulled high.
-*This means to start a conversation you need to clear the bit in your PORT (PORTB and PORTD) to c
-
-Again not all hosts support using Addressing with a shared CC or they might require addressing.
-READ THE DATASHEET for that device to find out what it supports as well as how to change that mode
+Each slave normally (unless it supports addressing) needs its own CS wire, that is a unique wire from the Master to each of the slaves.
+This is how slaves tell if the message on MOSI is for them and if they can send messages along MISO. typically if this wire is pulled high (the bit in PORT is set to 1) a slave will NOT do any SPI commincation. And if this wire is pulled low then it will send/recieve messages
